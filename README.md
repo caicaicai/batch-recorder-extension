@@ -24,7 +24,7 @@
 
 1. 下载或克隆本仓库到本地：
    ```bash
-   git clone https://github.com/YOUR_USERNAME/batch-recorder-extension.git
+   git clone https://github.com/caicaicai/batch-recorder-extension.git
    ```
 
 2. 打开 Chrome 浏览器，访问 `chrome://extensions/`
