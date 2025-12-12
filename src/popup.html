@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Batch Recorder</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 12px; width: 320px; }
+      .row { display: flex; gap: 8px; margin-bottom: 10px; }
+      button { flex: 1; padding: 8px 10px; cursor: pointer; }
+      .muted { color: #666; font-size: 12px; line-height: 1.4; }
+      .status { font-size: 12px; margin: 8px 0; }
+      .status b { font-weight: 600; }
+      .err { margin-top: 8px; padding: 8px; border: 1px solid #f3c6c6; background: #fff5f5; color: #8a1f1f; border-radius: 8px; font-size: 12px; display: none; white-space: pre-wrap; }
+      a { font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="row">
+      <button id="start">开始录制</button>
+      <button id="stop" disabled>结束录制</button>
+    </div>
+    <div class="status">状态：<b id="status">未录制</b></div>
+    <div class="muted">
+      - 录制会请求 Chrome 允许调试当前页面（debugger 权限）。<br />
+      - 默认仅录制 XHR/Fetch（忽略图片/脚本等）。
+    </div>
+    <div id="err" class="err"></div>
+    <hr />
+    <div class="row">
+      <button id="open">打开管理页</button>
+    </div>
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>

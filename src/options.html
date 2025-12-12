@@ -1,0 +1,544 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Batch Recorder 管理页</title>
+    <style>
+      :root{
+        --bg0:#0b0f14;
+        --bg1:#0f1621;
+        --bg2:#121b27;
+        --fg0:#e6edf3;
+        --fg1:#a7b4c2;
+        --fg2:#7f8b98;
+        --bd:#1f2a37;
+        --bd2:#2b3a4d;
+        --pri:#7c3aed;
+        --acc:#22c55e;
+        --warn:#f59e0b;
+        --danger:#ef4444;
+        --shadow: 0 10px 30px rgba(0,0,0,.35);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      html,body{height:100%;}
+      body{
+        margin:0;
+        background:
+          radial-gradient(1200px 800px at 20% -10%, rgba(124,58,237,.22), rgba(0,0,0,0) 55%),
+          radial-gradient(900px 600px at 110% 10%, rgba(34,197,94,.14), rgba(0,0,0,0) 60%),
+          var(--bg0);
+        color:var(--fg0);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      }
+
+      .app{
+        height:100%;
+        display:grid;
+        grid-template-rows: 56px 1fr;
+      }
+
+      .topbar{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--bd);
+        background: linear-gradient(180deg, rgba(15,22,33,.92), rgba(15,22,33,.72));
+        backdrop-filter: blur(10px);
+      }
+      .brand{
+        display:flex;
+        align-items:baseline;
+        gap:10px;
+      }
+      .brand .title{
+        font-family: var(--mono);
+        letter-spacing: .2px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .brand .tag{
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--fg2);
+        border: 1px solid var(--bd);
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(18,27,39,.65);
+      }
+      .actions{display:flex; gap:8px; align-items:center;}
+
+      .btn{
+        border: 1px solid var(--bd2);
+        background: rgba(18,27,39,.7);
+        color: var(--fg0);
+        padding: 8px 10px;
+        border-radius: 10px;
+        cursor:pointer;
+        font-size: 12px;
+        line-height: 1;
+      }
+      .btn:hover{ border-color: rgba(124,58,237,.7); }
+      .btn:disabled{ opacity: .55; cursor:not-allowed; }
+      .btn.primary{
+        border-color: rgba(124,58,237,.8);
+        background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(124,58,237,.65));
+      }
+      .btn.danger{
+        border-color: rgba(239,68,68,.65);
+      }
+
+      .content{
+        display:grid;
+        grid-template-columns: 360px 1fr;
+        gap: 14px;
+        padding: 14px;
+      }
+      .panel{
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        background: rgba(15,22,33,.68);
+        box-shadow: var(--shadow);
+        overflow:hidden;
+        display:flex;
+        flex-direction:column;
+      }
+      .panel .hd{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        padding: 12px 12px 10px;
+        border-bottom: 1px solid var(--bd);
+        background: rgba(18,27,39,.6);
+      }
+      .panel .hd h3{
+        margin:0;
+        font-size: 12px;
+        font-family: var(--mono);
+        color: var(--fg0);
+      }
+      .panel .bd{
+        padding: 12px;
+        flex: 1 1 auto;
+        overflow: auto;
+        min-height: 0;
+      }
+      .muted{
+        color: var(--fg1);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .mono{ font-family: var(--mono); }
+
+      .kpi{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--fg2);
+      }
+      .kpi b{ color: var(--fg0); font-weight: 650; }
+      .dot{
+        display:inline-block;
+        width:8px;height:8px;border-radius:50%;
+        background: rgba(34,197,94,.85);
+        margin-right:6px;
+        box-shadow: 0 0 0 3px rgba(34,197,94,.12);
+        vertical-align: -1px;
+      }
+
+      .list{
+        max-height: 340px;
+        overflow:auto;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: rgba(11,15,20,.35);
+      }
+      .item{
+        padding: 10px 10px;
+        border-bottom: 1px solid var(--bd);
+        cursor:pointer;
+      }
+      .item:hover{ background: rgba(124,58,237,.10); }
+      .item.selected{
+        background: rgba(124,58,237,.18);
+        outline: 1px solid rgba(124,58,237,.35);
+        outline-offset: -1px;
+      }
+      .item:last-child{ border-bottom:0; }
+      .item .t{ font-size: 11px; color: var(--fg2); margin-top: 6px; font-family: var(--mono); }
+
+      .pill{
+        display:inline-block;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--bd2);
+        margin-left: 8px;
+        color: var(--fg1);
+        background: rgba(18,27,39,.7);
+        font-family: var(--mono);
+      }
+
+      .field-label{
+        display:block;
+        margin: 8px 0 6px;
+        color: var(--fg2);
+        font-size: 11px;
+        font-family: var(--mono);
+      }
+
+      textarea, input[type="text"], select{
+        width:100%;
+        box-sizing:border-box;
+        border: 1px solid var(--bd2);
+        background: rgba(11,15,20,.45);
+        color: var(--fg0);
+        border-radius: 12px;
+        padding: 10px 10px;
+        outline: none;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      textarea{ min-height: 120px; resize: vertical; }
+      textarea[readonly]{ opacity: .9; }
+      select{ padding: 9px 10px; }
+
+      .split{
+        display:grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 1100px){
+        .split{ grid-template-columns: 420px 1fr; }
+      }
+
+      .main{
+        display:grid;
+        grid-template-rows: 1fr auto;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .run-row{
+        display:flex;
+        gap: 10px;
+        align-items:center;
+        flex-wrap:wrap;
+      }
+      .run-controls{
+        display:grid;
+        grid-template-columns: auto auto 1fr;
+        gap: 14px;
+        align-items:center;
+      }
+      .run-group{
+        display:flex;
+        gap: 8px;
+        align-items:center;
+      }
+      .run-group label{
+        white-space: nowrap;
+      }
+      .run-actions{
+        display:flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      .w160{ width: 160px; }
+      .w100{ width: 100px; }
+      .w80{ width: 80px; }
+
+      .hint{
+        margin-top: 10px;
+        padding: 10px 10px;
+        border: 1px dashed rgba(124,58,237,.35);
+        background: rgba(124,58,237,.08);
+        border-radius: 12px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--fg1);
+      }
+
+      /* Tabs */
+      .tabs{
+        display:flex;
+        gap:0;
+        border-bottom: 1px solid var(--bd);
+        margin-bottom: 12px;
+      }
+      .tab{
+        padding: 8px 16px;
+        font-size: 12px;
+        font-family: var(--mono);
+        color: var(--fg2);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        transition: all .15s;
+      }
+      .tab:hover{ color: var(--fg0); }
+      .tab.active{
+        color: var(--fg0);
+        border-bottom-color: var(--pri);
+      }
+      .tab-content{ display:none; }
+      .tab-content.active{ display:block; }
+      .template-tab-content{ display:none; }
+      .template-tab-content.active{ display:block; }
+
+      /* Form fields */
+      .form-row{
+        display:grid;
+        grid-template-columns: 100px 1fr;
+        gap: 10px;
+        align-items: start;
+        margin-bottom: 10px;
+      }
+      .form-row label{
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--fg2);
+        padding-top: 10px;
+      }
+      .form-row input, .form-row select, .form-row textarea{
+        width: 100%;
+      }
+      .form-row textarea{
+        min-height: 100px;
+      }
+      .inline-row{
+        display: flex;
+        gap: 10px;
+      }
+      .inline-row select{
+        width: 100px;
+      }
+      .inline-row input{
+        flex: 1;
+      }
+      .field-item{
+        display:grid;
+        grid-template-columns: 100px 1fr 40px;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .field-item label{
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--fg2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .field-item input{
+        width: 100%;
+      }
+      .field-item .del-field{
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        font-size: 14px;
+        border-radius: 8px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="topbar">
+        <div class="brand">
+          <div class="title">Batch Recorder</div>
+          <div class="tag">QA / Replay</div>
+          <div class="kpi" style="margin-left:10px;">
+            <div><span class="dot"></span>target=<b id="tabInfo">-</b></div>
+            <div>rec=<b id="recordingInfo">-</b></div>
+            <div>steps=<b id="stepCount">0</b></div>
+            <div>rows=<b id="rowCount">0</b></div>
+            <div>run=<b id="runStatus">idle</b></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="reload" class="btn">刷新</button>
+          <button id="clear" class="btn danger">删除当前录制</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- Sidebar -->
+        <div style="display:grid; grid-template-rows: 1fr 1fr; gap:14px; min-width:0;">
+          <div class="panel">
+            <div class="hd">
+              <h3>RECORDINGS</h3>
+            </div>
+            <div class="bd">
+              <div class="muted">每次“结束录制”都会生成一个会话。点击列表切换。</div>
+              <div style="height:10px"></div>
+              <div class="list" id="recordingList"></div>
+              <div class="run-row" style="margin-top:10px;">
+                <button id="exportRecording" class="btn">导出会话 JSON</button>
+                <button id="importRecordings" class="btn">导入会话 JSON</button>
+                <input type="file" id="recordingsFile" accept="application/json" style="display:none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="hd">
+              <h3>TEMPLATE</h3>
+              <button id="clearData" class="btn danger" style="font-size:11px;padding:5px 8px;">清空</button>
+            </div>
+            <div class="bd">
+              <div class="tabs" id="templateTabs">
+                <div class="tab active" data-template-tab="form">表单模式</div>
+                <div class="tab" data-template-tab="json">JSON 编辑</div>
+              </div>
+
+              <!-- Tab: 表单模式 -->
+              <div class="template-tab-content active" id="template-tab-form">
+                <div class="form-row">
+                  <label>选择数据</label>
+                  <div class="inline-row">
+                    <select id="templateSelect">
+                      <option value="-1">-- 新建数据 --</option>
+                    </select>
+                    <button id="templateDeleteItem" class="btn danger" style="width:60px;padding:8px;">删除</button>
+                  </div>
+                </div>
+                <div id="templateFormFields"></div>
+                <div class="form-row" style="margin-top:12px;">
+                  <label>添加字段</label>
+                  <div class="inline-row">
+                    <input type="text" id="newFieldName" placeholder="字段名" style="width:120px;" />
+                    <button id="addFieldBtn" class="btn" style="width:80px;">添加</button>
+                  </div>
+                </div>
+                <div class="run-row" style="margin-top:12px;">
+                  <button id="saveTemplateForm" class="btn primary">保存当前项</button>
+                </div>
+              </div>
+
+              <!-- Tab: JSON 编辑 -->
+              <div class="template-tab-content" id="template-tab-json">
+                <span class="field-label">JSON EDITOR</span>
+                <textarea id="dataEditor" placeholder='例如：&#10;[&#10;  {"name": "活动A", "channel": "wx", "startTime": "2025-12-12 10:00:00"},&#10;  {"name": "活动B", "channel": "app", "startTime": "2025-12-12 11:00:00"}&#10;]' style="min-height:180px;"></textarea>
+                <div class="run-row" style="margin-top:10px;">
+                  <button id="applyDataEditor" class="btn primary">应用并保存</button>
+                  <button id="exportDataJson" class="btn">导出 JSON</button>
+                  <button id="importDataJson" class="btn">导入 JSON</button>
+                  <input type="file" id="dataFile" accept="application/json" style="display:none" />
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Main -->
+        <div class="main">
+          <div class="panel" style="min-width:0;">
+            <div class="hd">
+              <h3>STEPS</h3>
+              <div class="muted">用 <span class="mono">{{列名}}</span> 做模板替换；引用前序响应：<span class="mono">{{steps.0.response.bodyJson.id}}</span></div>
+            </div>
+            <div class="bd">
+              <div class="split">
+                <div>
+                  <div class="list" id="stepList"></div>
+                </div>
+                <div>
+                  <div class="tabs" id="stepTabs">
+                    <div class="tab active" data-step-tab="friendly">请求编辑</div>
+                    <div class="tab" data-step-tab="raw">原始 JSON</div>
+                  </div>
+
+                  <!-- Tab: 友好编辑 -->
+                  <div class="tab-content active" id="tab-friendly">
+                    <div class="form-row">
+                      <label>Method</label>
+                      <select id="editMethod">
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="DELETE">DELETE</option>
+                        <option value="PATCH">PATCH</option>
+                      </select>
+                    </div>
+                    <div class="form-row">
+                      <label>URL</label>
+                      <input type="text" id="editUrl" placeholder="请求 URL" />
+                    </div>
+                    <div class="form-row">
+                      <label>Body JSON</label>
+                      <textarea id="editBody" placeholder="请求体 JSON（POST/PUT/PATCH 时使用）&#10;支持模板变量: {{列名}}"></textarea>
+                    </div>
+                    <div class="form-row">
+                      <label>Headers</label>
+                      <textarea id="editHeaders" placeholder="请求头 JSON（可选）" style="min-height:60px;"></textarea>
+                    </div>
+                    <div class="run-row" style="margin-top:10px;">
+                      <button id="saveStepFriendly" class="btn primary" disabled>保存修改</button>
+                      <button id="deleteStep" class="btn danger" disabled>删除当前步骤</button>
+                    </div>
+                  </div>
+
+                  <!-- Tab: 原始 JSON -->
+                  <div class="tab-content" id="tab-raw">
+                    <span class="field-label">STEP JSON（完整原始数据）</span>
+                    <textarea id="stepEditor" placeholder="选择一个步骤"></textarea>
+                    <div class="run-row" style="margin-top:10px;">
+                      <button id="saveStep" class="btn primary" disabled>保存原始 JSON</button>
+                      <button id="copyAll" class="btn">复制全部步骤 JSON</button>
+                      <button id="importJson" class="btn">导入步骤 JSON</button>
+                      <input type="file" id="jsonFile" accept="application/json" style="display:none" />
+                    </div>
+                    <div class="hint">提示：修改 <span class="mono">request.bodyJson</span> 会在回放时优先使用；也可删除它只保留 <span class="mono">request.body</span>。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="min-width:0; min-height:320px;">
+            <div class="hd">
+              <h3>RUN</h3>
+              <div class="muted">默认串行回放；失败会停止并打印错误。</div>
+            </div>
+            <div class="bd" style="overflow:visible;">
+              <div class="run-controls">
+                <div class="run-group">
+                  <label class="muted mono">concurrency</label>
+                  <select id="concurrency" class="w100">
+                    <option value="1" selected>1 (串行)</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="5">5</option>
+                  </select>
+                </div>
+                <div class="run-group">
+                  <label class="muted mono">delay(ms)</label>
+                  <input id="delayMs" type="text" value="200" class="w80" />
+                </div>
+                <div class="run-actions">
+                  <button id="run" class="btn primary">开始回放</button>
+                  <button id="stopRun" class="btn">停止</button>
+                </div>
+              </div>
+              <span class="field-label">LOG</span>
+              <textarea id="log" readonly style="height: 200px; resize:vertical;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./options.js"></script>
+  </body>
+</html>

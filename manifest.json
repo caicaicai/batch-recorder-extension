@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Batch Recorder for QA",
+  "version": "0.1.0",
+  "description": "Record one interaction's XHR/Fetch traffic and replay in batch with Excel/CSV data.",
+  "action": {
+    "default_title": "Batch Recorder",
+    "default_popup": "src/popup.html"
+  },
+  "options_page": "src/options.html",
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "debugger",
+    "storage",
+    "tabs",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/contentScript.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
